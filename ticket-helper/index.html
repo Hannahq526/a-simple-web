@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>回家购票助手 · 性价比路线推荐</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="page-header">
+    <h1>🎓 回家购票助手</h1>
+    <p class="subtitle">输入出发 / 到达城市、日期与预算，帮你挑出性价比最高的回家路线（真实火车 · 高铁 + 模拟航班，支持换乘）</p>
+  </header>
+
+  <main class="layout">
+    <!-- 左侧：查询表单 -->
+    <aside class="panel form-panel">
+      <h2>查询条件</h2>
+
+      <label class="field">
+        <span>起点城市</span>
+        <select id="fromCity"></select>
+      </label>
+
+      <label class="field">
+        <span>终点城市</span>
+        <select id="toCity"></select>
+      </label>
+
+      <p class="constraint-note" id="stationHint"></p>
+
+      <div class="field-row">
+        <label class="field">
+          <span>出行日期</span>
+          <input type="date" id="date" />
+        </label>
+        <label class="field">
+          <span>预算（元，可选）</span>
+          <input type="number" id="budget" min="0" step="10" placeholder="不限" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>最多换乘次数</span>
+        <select id="maxTransfer">
+          <option value="0">直达</option>
+          <option value="1">最多 1 次换乘</option>
+          <option value="2">最多 2 次换乘</option>
+          <option value="3">最多 3 次换乘</option>
+          <option value="4" selected>最多 4 次换乘</option>
+        </select>
+      </label>
+
+      <div class="weights">
+        <h3>偏好权重 <small>（拖拽调整，越靠右越看重）</small></h3>
+        <label class="weight">
+          <span>⚡ 更快</span>
+          <input type="range" id="wFast" min="0" max="100" value="50" />
+        </label>
+        <label class="weight">
+          <span>🛋️ 更舒适</span>
+          <input type="range" id="wComfort" min="0" max="100" value="50" />
+        </label>
+        <label class="weight">
+          <span>😌 更省心（少换乘）</span>
+          <input type="range" id="wConvenient" min="0" max="100" value="50" />
+        </label>
+      </div>
+
+      <button id="searchBtn" class="primary-btn">🔍 查询路线</button>
+      <p class="hint">火车班次为 <span id="dataDate">当日</span> 时刻表快照（不随所选日期变化）；飞机班次与票价为模拟数据，仅供参考。</p>
+    </aside>
+
+    <!-- 右侧：结果区 -->
+    <section class="panel result-panel">
+      <div class="result-head">
+        <h2>推荐路线</h2>
+        <div class="result-tools">
+          <span id="summary" class="summary"></span>
+          <label class="sort">
+            排序
+            <select id="sortBy">
+              <option value="value">性价比</option>
+              <option value="price">价格</option>
+              <option value="time">总时长</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="results" class="results">
+        <p class="empty">输入条件后点击“查询路线”，结果会显示在这里。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>数据：中国铁路真实时刻表快照（CC BY 4.0），票价按里程估算。算法：多标签 BFS 换乘搜索 + 帕累托剪枝 + 多指标归一化打分。</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
