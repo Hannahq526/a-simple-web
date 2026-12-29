@@ -8,6 +8,7 @@
 </head>
 <body>
   <header class="page-header">
+    <button id="themeToggle" class="theme-toggle" type="button" title="切换深色 / 浅色模式" aria-label="切换深色模式">🌙</button>
     <h1>🎓 回家购票助手</h1>
     <p class="subtitle">输入出发 / 到达城市、日期与预算，帮你挑出性价比最高的回家路线（真实火车 · 高铁 + 模拟航班，支持换乘）</p>
   </header>
@@ -49,6 +50,11 @@
           <option value="3">最多 3 次换乘</option>
           <option value="4" selected>最多 4 次换乘</option>
         </select>
+      </label>
+
+      <label class="check-field">
+        <input type="checkbox" id="allowNight" checked />
+        <span>允许夜间到站（22:00–06:00 到达）</span>
       </label>
 
       <div class="weights">

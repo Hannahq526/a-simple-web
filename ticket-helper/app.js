@@ -60,6 +60,12 @@ function init() {
       if (window._lastRoutes) render(window._lastRoutes);
     });
   });
+
+  document.getElementById('allowNight').addEventListener('change', function () {
+    if (window._lastRoutes) search();
+  });
+
+  initTheme();
 }
 
 function refreshStationHint() {
@@ -245,15 +251,21 @@ function search() {
   const to = document.getElementById('toCity').value;
   const budget = parseFloat(document.getElementById('budget').value);
   const maxTransfer = parseInt(document.getElementById('maxTransfer').value, 10);
+  const allowNight = document.getElementById('allowNight').checked;
 
   if (from === to) {
     showEmpty('起点和终点不能相同，请重新选择。');
     return;
   }
 
-  const routes = findRoutes(from, to, maxTransfer, (isNaN(budget) || budget <= 0) ? null : budget);
+  let routes = findRoutes(from, to, maxTransfer, (isNaN(budget) || budget <= 0) ? null : budget);
+  if (!allowNight) {
+    routes = routes.filter(function (r) { return !isNightArrival(r); });
+  }
   if (routes.length === 0) {
-    showEmpty('没有找到符合条件的路线，试试放宽预算或增加换乘次数。');
+    showEmpty(allowNight
+      ? '没有找到符合条件的路线，试试放宽预算或增加换乘次数。'
+      : '没有找到白天到站的路线，可勾选“允许夜间到站”或放宽换乘/预算。');
     return;
   }
 
@@ -396,6 +408,36 @@ function stars(v) {
   let s = '';
   for (let i = 1; i <= 5; i++) s += i <= n ? '★' : '☆';
   return s;
+}
+
+/* ---------------- 深色模式 ---------------- */
+function applyTheme(dark) {
+  if (dark) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  const btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = dark ? '☀️' : '🌙';
+  try {
+    localStorage.setItem('ticket-helper-theme', dark ? 'dark' : 'light');
+  } catch (e) { /* 隐私模式下 localStorage 可能不可用，忽略 */ }
+}
+
+function initTheme() {
+  const btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  let dark = false;
+  try {
+    const saved = localStorage.getItem('ticket-helper-theme');
+    dark = saved
+      ? (saved === 'dark')
+      : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  } catch (e) {}
+  applyTheme(dark);
+  btn.addEventListener('click', function () {
+    applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
+  });
 }
 
 if (typeof document !== 'undefined') init();
